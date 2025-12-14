@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Health AI System</title>
+
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f4f6f8;
+            padding: 30px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #1f2937;
+            margin-bottom: 20px;
+        }
+
+        form {
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 10px;
+            max-width: 720px;
+            margin: auto;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+        }
+
+        label {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 6px;
+            color: #374151;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 14px;
+            border-radius: 6px;
+            border: 1px solid #d1d5db;
+            font-size: 14px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #2563eb;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #2563eb;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1e40af;
+        }
+
+        h3 {
+            text-align: center;
+            margin-top: 30px;
+            color: #1f2937;
+        }
+
+        pre {
+            background: #000000;
+            color: #00ff00;
+            padding: 18px;
+            border-radius: 10px;
+            max-width: 720px;
+            margin: 15px auto;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+
+<body>
+
+<h2>Health Prediction & Explanation</h2>
+
+<form id="form">
+    <div id="inputs"></div>
+    <button type="submit">Predict</button>
+</form>
+
+<h3>Output</h3>
+<pre id="output">Waiting for prediction...</pre>
+
+<script>
+    const features = [
+        "BMI_index",
+        "Age",
+        "Type of skins (dry:0, normal:1, oily:2, combination:3, sensitive:4)",
+        "A365",
+        "M",
+        "T",
+        "A460",
+        "Anadn",
+        "delta",
+        "Kv100",
+        "Gender (0 for Male and 1 for Female)"
+    ];
+
+    const inputContainer = document.getElementById("inputs");
+
+    features.forEach(feature => {
+        const label = document.createElement("label");
+        label.textContent = feature;
+
+        const input = document.createElement("input");
+        input.type = "number";
+        input.name = feature;
+        input.step = "any";
+        input.required = true;
+
+        inputContainer.appendChild(label);
+        inputContainer.appendChild(input);
+    });
+
+    document.getElementById("form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const response = await fetch("/predict", {
+            method: "POST",
+            body: new FormData(e.target)
+        });
+
+        const data = await response.json();
+
+        document.getElementById("output").textContent =
+            JSON.stringify(data, null, 2);
+    });
+</script>
+
+</body>
+</html>
